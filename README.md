@@ -1,4 +1,4 @@
-# Hisense Dynamic Engine (`v2.3.6`) — Hisense C5 Projector
+# Hisense Dynamic Engine (`v2.5.0`) — Hisense C5 Projector
 
 Real-time **Fade-to-Black (FFTB) laser blackout**, **SDR & HDR10 dynamic laser dimming**, **SDR 5-step hardware dynamic gamma**, **star-safe HDR10 Dynamic EOTF + Active Contrast curves**, and an independent **Hybrid Motorized Iris** system for the **Hisense C5** (`MT5877` / VIDAA Android 14).
 
@@ -21,8 +21,16 @@ Real-time **Fade-to-Black (FFTB) laser blackout**, **SDR & HDR10 dynamic laser d
    - **Dolby Vision:** Automatically runs laser dimming + FFTB cleanly without fighting Dolby Vision's locked PQ pipeline.
 4. **Independent Hybrid Motorized Iris Mode**
    - Defaults to **`Auto SDR/HDR` (`f/2.5` / `f/2.5`)**, and also supports **`Hybrid Dynamic`** (shot-cut-masked stop-down on dark cuts / deep fades with optical-invariant laser counter-compensation so highlights stay steady while the black floor drops optically).
-5. **On-Screen Quick-Tune Overlay**
+5. **Perceptual Anti-Pump & Chroma Dimming Upgrades (`v2.4.0`)**
+   - **Peak-Channel `max(R,G,B)` Chroma Headroom:** Tracks both luma `Y` and peak `max(R,G,B)` 256-bin histograms so saturated red/blue highlights in dark scenes keep laser headroom without clipping.
+   - **Weber JND Steady Slew + Variance Anti-Pump:** Caps non-cut log-luminance changes below the Weber Just Noticeable Difference (`0.22/s` down, `0.45/s` up) while dynamically lengthening steady smoothing (`900 ms → 2500 ms`) during flickering firelight/strobes, and leaving confirmed shot cuts crisp.
+   - **Shadow-Density (`nearBlackDetailFrac`) Fog Guard:** Preserves low-contrast misty/foggy shadow gradations without lifting crisp blacks.
+   - **Travel-Matched Hybrid Iris Laser Ramp:** Smoothstep optical counter-compensation aligned to physical iris travel (`175 ms` per stop).
+6. **On-Screen Quick-Tune Overlay**
    - Open and adjust any setting live over your movie with **`2× Mute`** or **`Hold Menu`** on the remote.
+7. **PIN-Protected Phone/Tablet Web App & Live Histogram Video (`http://<PROJECTOR_IP>:8787`)**
+   - Live 64-bin **Luma `Y` + Peak-RGB `max(R,G,B)`** HTML5 histogram video (`~8 Hz`) with synchronized **Laser Output**, **Dynamic Step**, and **Motorized Iris** HUD burn-in, a **15-second scrubbable timeline**, **Pause / Frame Scrubbing**, and client-side **`Record WebM`** clip export.
+   - Full C5 remote controls plus 6-digit `SecureRandom` PIN login (`MessageDigest.isEqual`, 5-attempt 60 s `429` lockout, `HttpOnly; SameSite=Strict` 24 h cookie) and one-click **Rotate Web PIN** invalidation.
 
 ---
 
@@ -41,8 +49,8 @@ Connect from a Windows PC on the same network using [Android Platform-Tools (`ad
 # 1. Connect to your Hisense C5 (accept the "Allow USB debugging" popup on the projector screen)
 adb connect 192.168.7.227:5555
 
-# 2. Install Hisense Dynamic Engine v2.3.6
-adb -s 192.168.7.227:5555 install -r HisenseDynamicEngine-v2.3.6.apk
+# 2. Install Hisense Dynamic Engine v2.5.0
+adb -s 192.168.7.227:5555 install -r HisenseDynamicEngine-v2.5.0.apk
 
 # 3. Grant Overlay permission (allows the quick-tune panel over HDMI/apps)
 adb -s 192.168.7.227:5555 shell appops set com.hisense.dynamicengine SYSTEM_ALERT_WINDOW allow
@@ -54,7 +62,7 @@ if ($cur -and $cur -ne "null" -and $cur -notmatch [regex]::Escape($svc)) { $svc 
 adb -s 192.168.7.227:5555 shell "settings put secure enabled_accessibility_services '$svc'; settings put secure accessibility_enabled 1"
 ```
 
-*(Alternatively, you can sideload `HisenseDynamicEngine-v2.3.6.apk` from a USB drive and grant **Display over other apps** and **Accessibility → Hisense Dynamic Engine Hotkey** in Android Settings.)*
+*(Alternatively, you can sideload `HisenseDynamicEngine-v2.5.0.apk` from a USB drive and grant **Display over other apps** and **Accessibility → Hisense Dynamic Engine Hotkey** in Android Settings.)*
 
 ### Step 3: Launch Once
 Open **Hisense Dynamic Engine** from your projector's Apps list once to start the foreground service. From then on it runs automatically in the background (including after reboots).
@@ -111,13 +119,15 @@ Controls the Hisense C5's real motorized optical iris (`Open f/1.8` to `f/6.0`).
 | `f/5.0` | 38% | 13% | **~5%** |
 | `f/6.0` | 38% | 9% | **~3.4%** *(deepest blacks)* |
 
-### 5. Control Menu
+### 5. Control Menu & Web Remote
 - **Hotkey:** `2x Mute / Hold Menu` *(default)*, `1x Menu / Info`, `Hold Back (0.75s)`, or `Off`.
 - **Top HUD Overlay:** `ON` / `OFF` — compact live telemetry bar at the top of the screen showing APL, laser level, active curve, and FFTB state.
+- **Phone/Tablet Web UI:** `ON` / `OFF` *(default `ON`)* — hosts the PIN-locked Live Histogram Video & Remote Web App at `http://<PROJECTOR_IP>:8787` (keeps listening cleanly even when Master Engine is paused).
+- **Rotate Web PIN:** Action button — generates a fresh 6-digit `SecureRandom` PIN and immediately invalidates all active browser sessions.
 
 ---
 
-## Locked-In `v2.3.6` Default Settings
+## Locked-In `v2.5.0` Default Settings
 
 | Section | Setting | Default Value |
 | :--- | :--- | :--- |
@@ -128,7 +138,7 @@ Controls the Hisense C5's real motorized optical iris (`Open f/1.8` to `f/6.0`).
 | **HDR** | Laser Mode / Strength | `Stock AI Dyn Black` / `Deep` |
 | **HDR** | EOTF Curve / Brightness Trim | `Dynamic Full (6-Stage)` / `0` |
 | **Hybrid Iris** | Mode / SDR Stop / HDR Stop / Dark Assist | `Auto SDR/HDR` / `f/2.5` / `f/2.5` / `+2 Stops` |
-| **Control** | Hotkey / Top HUD | `2x Mute / Hold Menu` / `OFF` |
+| **Control** | Hotkey / Top HUD / Phone-Tablet Web UI | `2x Mute / Hold Menu` / `OFF` / `ON (port 8787)` |
 
 ---
 
