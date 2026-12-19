@@ -1,10 +1,27 @@
-# Hisense Dynamic Engine (`v2.5.0`) — Hisense C5 Projector
+# Hisense Dynamic Engine (`v2.9.0`) — Hisense C5 Projector
 
 Real-time **Fade-to-Black (FFTB) laser blackout**, **SDR & HDR10 dynamic laser dimming**, **SDR 5-step hardware dynamic gamma**, **star-safe HDR10 Dynamic EOTF + Active Contrast curves**, and an independent **Hybrid Motorized Iris** system for the **Hisense C5** (`MT5877` / VIDAA Android 14).
 
 - **100% RAM-only real-time operation** — zero flash/SQLite wear during playback; stopping or uninstalling cleanly restores your factory laser, curve, brightness, and iris baselines.
 - **No Shizuku or root required** — runs natively as a standard Android app and automatically restarts after projector reboots (including FFTB-only and Iris-only modes).
 - **Zero-clutter UI** — every SDR and HDR control maps 1-to-1 to a verified, working hardware lever on the Hisense C5.
+
+---
+
+## What's New (`v2.9.0`)
+
+- **31-Level Fine Laser Dimming (`FineLaser`):** Smooth dimming on manual iris stops (`f/2.0`–`f/4.5`) via the firmware's `CLO`/`OLP` current table, with `47 °C` thermal hand-back (`44 °C` resume), read-back verification, and crash recovery. Toggleable directly in the TV app, Quick-Tune Overlay, and Web Remote (**ON** by default).
+- **SDR & HDR Pop (`Off` / `Low` / `Medium` / `High`):** Keeps highlights bright (`85%` / `92%` / `97%` laser) while deepening gamma/contrast on dark high-contrast scenes (city nights/neon), automatically sparing murky shadow-detail scenes and starfields (**Medium** by default).
+- **Scene-Aware Gamma (`SceneGamma`) & Dissolve Detection (`DissolveDetector`):** Eliminates mid-shot gamma/Active Contrast pulsing — curve changes happen strictly on confirmed hard cuts, completed dissolves/fades, or black frames (plus instant one-way starfield protection, including in Static HDR curve modes).
+- **Conformed Web Remote (`http://<PROJECTOR_IP>:8787`) & Overlay PIN:**
+  - **Live Luma Waveform + Histogram Toggle:** 64×32 phosphor luma waveform density + Peak-RGB trace alongside the 64-bin histogram, `APL` / `P99.5` lines, and a 15-second scrubbable timeline with shot-cut and FFTB/bypass markers + `Record WebM`.
+  - **3-Tab Layout (`HDR10` / `SDR` / `Global` + `Auto-Follow`):** Automatically follows the live projector signal or lets you edit the inactive profile with a clear status banner.
+  - **Instant RAM-Only `A/B Bypass`:** One-tap bypass restores curves, laser, and motorized iris baseline while keeping live scope capture active.
+  - **Named Picture Presets & PIN-Free JSON Backup/Restore:** Up to 12 presets (`My Settings`, `Sports`, `Daytime` starter set) auto-saving `"Unsaved tweaks"` while isolating iris, 31-level fine laser, HUD, and hotkey. Also cyclable from the TV app and Quick-Tune Overlay.
+  - **Live HDR10 PQ & SDR Gamma Curve Canvases:** Real-time ST.2084 PQ vs. active C5 EOTF/AC/Brightness curve and SDR Gamma 2.2 vs. active hardware Gamma/AC/Brightness curve.
+  - **Smooth Brightness Trim Sliders & Global Controls:** `-10..+10` sliders (tap value to reset to `0`), `0% / 8% / 14% / 20%` Subtitle Mask buttons, Dimming Floor (`10..350`), and live 31-Level Fine Laser status/toggle.
+  - **Quick-Tune Overlay URL & PIN:** Displayed right under **Control Menu ▸** below **31-Lvl Fine Laser**.
+- **Hardware Bridge Hardening:** Retryable fine-DAC probe (12 attempts), strict iris reads, saved-backlight restoration, and fixed `OLP`/`CLO` matching in `hooktest levels`.
 
 ---
 
@@ -28,9 +45,10 @@ Real-time **Fade-to-Black (FFTB) laser blackout**, **SDR & HDR10 dynamic laser d
    - **Travel-Matched Hybrid Iris Laser Ramp:** Smoothstep optical counter-compensation aligned to physical iris travel (`175 ms` per stop).
 6. **On-Screen Quick-Tune Overlay**
    - Open and adjust any setting live over your movie with **`2× Mute`** or **`Hold Menu`** on the remote.
-7. **PIN-Protected Phone/Tablet Web App & Live Histogram Video (`http://<PROJECTOR_IP>:8787`)**
-   - Live 64-bin **Luma `Y` + Peak-RGB `max(R,G,B)`** HTML5 histogram video (`~8 Hz`) with synchronized **Laser Output**, **Dynamic Step**, and **Motorized Iris** HUD burn-in, a **15-second scrubbable timeline**, **Pause / Frame Scrubbing**, and client-side **`Record WebM`** clip export.
-   - Full C5 remote controls plus 6-digit `SecureRandom` PIN login (`MessageDigest.isEqual`, 5-attempt 60 s `429` lockout, `HttpOnly; SameSite=Strict` 24 h cookie) and one-click **Rotate Web PIN** invalidation.
+7. **PIN-Protected Phone/Tablet Web App & Live Scope (`http://<PROJECTOR_IP>:8787`)**
+   - Live 64-bin **Luma `Y` + Peak-RGB `max(R,G,B)`** histogram and **64×32 phosphor Luma Waveform** (`Histogram | Waveform` toggle, `~8 Hz`) with synchronized **Laser Output**, **Dynamic Step**, and **Motorized Iris** HUD burn-in, a **15-second scrubbable timeline** with shot-cut and FFTB/bypass markers, **Pause / Frame Scrubbing**, and client-side **`Record WebM`** clip export.
+   - **3-Tab UI (`HDR10` / `SDR` / `Global` + `Auto-Follow`)**, live **HDR10 PQ & SDR Gamma curve canvases**, instant RAM-only **`A/B Bypass`**, **Named Picture Presets** (up to 12) + **PIN-free JSON Backup/Restore**, smooth `-10..+10` Brightness Trim sliders, `0%/8%/14%/20%` Subtitle Mask buttons, Dimming Floor (`10..350`), and 31-Level Fine Laser status/toggle.
+   - 6-digit `SecureRandom` PIN login (`MessageDigest.isEqual`, 5-attempt 60 s `429` lockout, `HttpOnly; SameSite=Strict` 24 h cookie) and one-click **Rotate Web PIN** invalidation. The URL and PIN are also shown inside the Quick-Tune Overlay under **Control Menu ▸**.
 
 ---
 
@@ -49,8 +67,8 @@ Connect from a Windows PC on the same network using [Android Platform-Tools (`ad
 # 1. Connect to your Hisense C5 (accept the "Allow USB debugging" popup on the projector screen)
 adb connect 192.168.7.227:5555
 
-# 2. Install Hisense Dynamic Engine v2.5.0
-adb -s 192.168.7.227:5555 install -r HisenseDynamicEngine-v2.5.0.apk
+# 2. Install Hisense Dynamic Engine v2.9.0
+adb -s 192.168.7.227:5555 install -r HisenseDynamicEngine-v2.9.0.apk
 
 # 3. Grant Overlay permission (allows the quick-tune panel over HDMI/apps)
 adb -s 192.168.7.227:5555 shell appops set com.hisense.dynamicengine SYSTEM_ALERT_WINDOW allow
@@ -62,7 +80,7 @@ if ($cur -and $cur -ne "null" -and $cur -notmatch [regex]::Escape($svc)) { $svc 
 adb -s 192.168.7.227:5555 shell "settings put secure enabled_accessibility_services '$svc'; settings put secure accessibility_enabled 1"
 ```
 
-*(Alternatively, you can sideload `HisenseDynamicEngine-v2.5.0.apk` from a USB drive and grant **Display over other apps** and **Accessibility → Hisense Dynamic Engine Hotkey** in Android Settings.)*
+*(Alternatively, you can sideload `HisenseDynamicEngine-v2.9.0.apk` from a USB drive and grant **Display over other apps** and **Accessibility → Hisense Dynamic Engine Hotkey** in Android Settings.)*
 
 ### Step 3: Launch Once
 Open **Hisense Dynamic Engine** from your projector's Apps list once to start the foreground service. From then on it runs automatically in the background (including after reboots).
@@ -120,22 +138,25 @@ Controls the Hisense C5's real motorized optical iris (`Open f/1.8` to `f/6.0`).
 | `f/6.0` | 38% | 9% | **~3.4%** *(deepest blacks)* |
 
 ### 5. Control Menu & Web Remote
+- **Presets:** Cycle saved picture presets directly from the TV app or Quick-Tune Overlay root menu, or manage/backup/restore them from the Web Remote.
 - **Hotkey:** `2x Mute / Hold Menu` *(default)*, `1x Menu / Info`, `Hold Back (0.75s)`, or `Off`.
 - **Top HUD Overlay:** `ON` / `OFF` — compact live telemetry bar at the top of the screen showing APL, laser level, active curve, and FFTB state.
-- **Phone/Tablet Web UI:** `ON` / `OFF` *(default `ON`)* — hosts the PIN-locked Live Histogram Video & Remote Web App at `http://<PROJECTOR_IP>:8787` (keeps listening cleanly even when Master Engine is paused).
+- **31-Lvl Fine Laser:** `ON` / `OFF` *(default `ON`)* — smooth 31-level dimming on manual iris stops (`f/2.0`–`f/4.5`).
+- **Web URL & PIN:** Displayed in the Quick-Tune Overlay under **Control Menu ▸** (`Web: <ip>:8787  PIN: <6-digit PIN>`) and on the main TV app screen.
+- **Phone/Tablet Web UI:** `ON` / `OFF` *(default `ON`)* — hosts the PIN-locked Live Scope & Remote Web App at `http://<PROJECTOR_IP>:8787` (keeps listening cleanly even when Master Engine is paused).
 - **Rotate Web PIN:** Action button — generates a fresh 6-digit `SecureRandom` PIN and immediately invalidates all active browser sessions.
 
 ---
 
-## Locked-In `v2.5.0` Default Settings
+## Locked-In `v2.9.0` Default Settings
 
 | Section | Setting | Default Value |
 | :--- | :--- | :--- |
-| **Engine** | Master Engine | `ON` |
-| **FFTB** | Blackout / Sensitivity / Fade | `ON` / `Video Black` / `Instant` |
-| **SDR** | Laser Mode / Strength | `Custom 0..10` / `Cinema` |
+| **Engine** | Master Engine / 31-Level Fine Laser | `ON` / `ON` |
+| **FFTB** | Blackout / Sensitivity / Fade / Subtitle Mask | `ON` / `Video Black` / `Instant` / `14%` |
+| **SDR** | Laser Mode / Strength / Pop | `Custom 0..10` / `Cinema` / `Medium (2)` |
 | **SDR** | Dyn Gamma / Contrast-AC / Brightness Trim | `ON` / `-3 (Darkest)` / `-3` |
-| **HDR** | Laser Mode / Strength | `Stock AI Dyn Black` / `Deep` |
+| **HDR** | Laser Mode / Strength / Pop | `Stock AI Dyn Black` / `Deep` / `Medium (2)` |
 | **HDR** | EOTF Curve / Brightness Trim | `Dynamic Full (6-Stage)` / `0` |
 | **Hybrid Iris** | Mode / SDR Stop / HDR Stop / Dark Assist | `Auto SDR/HDR` / `f/2.5` / `f/2.5` / `+2 Stops` |
 | **Control** | Hotkey / Top HUD / Phone-Tablet Web UI | `2x Mute / Hold Menu` / `OFF` / `ON (port 8787)` |
