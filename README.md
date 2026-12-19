@@ -21,6 +21,8 @@ Real-time **Fade-to-Black (FFTB) laser blackout**, **SDR & HDR10 dynamic laser d
   - **Live HDR10 PQ & SDR Gamma Curve Canvases:** Real-time ST.2084 PQ vs. active C5 EOTF/AC/Brightness curve and SDR Gamma 2.2 vs. active hardware Gamma/AC/Brightness curve.
   - **Smooth Brightness Trim Sliders & Global Controls:** `-10..+10` sliders (tap value to reset to `0`), `0% / 8% / 14% / 20%` Subtitle Mask buttons, Dimming Floor (`10..350`), and live 31-Level Fine Laser status/toggle.
   - **Quick-Tune Overlay URL & PIN:** Displayed right under **Control Menu ▸** below **31-Lvl Fine Laser**.
+- **Dimmer-by-Default Laser Curve (`JointLaserCurveEngine`, `versionCode=38`):** Decoupled curve math from the manual-iris `FineLaser` hardware floor (eliminating upward compression of dark/dim scenes) and reshaped `Subtle` / `Cinema` / `Deep` (`0.34 / 0.22 / 0.14` HDR budget floors) so the laser stays dimmer unless genuine brightness is called for while remaining strictly monotonic (`Deep <= Cinema <= Subtle`).
+- **LAN IP Detection Fix (`WebControlServer`):** Prioritizes `eth*` / `wlan*` over Wi-Fi Direct (`p2p0` / `192.168.49.*`), VPN, and virtual interfaces so the Quick-Tune Overlay and main app display the real projector LAN IP.
 - **Hardware Bridge Hardening:** Retryable fine-DAC probe (12 attempts), strict iris reads, saved-backlight restoration, and fixed `OLP`/`CLO` matching in `hooktest levels`.
 
 ---
@@ -111,7 +113,7 @@ Press **`2× Mute`** (or **`Hold Menu`**) during playback to open the **Quick-Tu
 | Control | Options | What It Does & When to Use It |
 | :--- | :--- | :--- |
 | **HDR Laser Mode** | `Custom 0..10`, `Stock AI Dyn Black`, `Off (Keep TV)` | **`Stock AI Dyn Black`** *(default)* engages Hisense's TI `DLPC8445` hardware dynamic black dimming, which works even with a closed iris stop (`f/2.5`, etc.) alongside FFTB and dynamic HDR curves. **`Custom 0..10`** uses our PQ/budget-floor engine when Iris is `Open`. |
-| **HDR Strength** | `Subtle`, `Cinema`, `Deep`, `Bright Room` | Adjusts `Custom 0..10` dimming depth **and** Dynamic HDR Curve sensitivity (`(Curve sens)`). **`Deep`** (`24%` budget floor) gives the richest shadow adaptation; **`Subtle`** (`44%`) preserves brighter midtones; **`Bright Room`** (`72%`) boosts the laser and engages `Bright` EOTF for lights-on viewing. |
+| **HDR Strength** | `Subtle`, `Cinema`, `Deep`, `Bright Room` | Adjusts `Custom 0..10` dimming depth **and** Dynamic HDR Curve sensitivity (`(Curve sens)`). **`Deep`** (`14%` budget floor) gives the richest shadow adaptation; **`Cinema`** (`22%`) balances dark-scene depth and highlight punch; **`Subtle`** (`34%`) preserves brighter midtones; **`Bright Room`** (`72%`) boosts the laser and engages `Bright` EOTF for lights-on viewing. |
 | **HDR EOTF Curve** | `Off`, `Standard`, `Bright`, `Dynamic Bright (3-Step)`, `Dynamic Full (6-Stage)` | **`Standard`** (`EOTF=0`) and **`Bright`** (`EOTF=1`) are static. **`Dynamic Bright (3-Step)`** stays on `EOTF=1` and steps through star-safe `ActiveContrast 0..2`. **`Dynamic Full (6-Stage)`** *(default)* spans `{E0, AC0..2} ↔ {E1, AC0..2}` with **`EOTF 0 ↔ 1` locked strictly to hard shot cuts** and automatic Starfield `AC=0` protection. |
 | **HDR Brightness Trim** | `-10` to `+10` | Static near-black brightness trim around your HDR picture mode baseline (press **OK** to reset to `0`). |
 
