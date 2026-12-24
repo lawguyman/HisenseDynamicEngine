@@ -7,10 +7,17 @@ the TV's own picture. Based on 2.9.0, which stays unchanged in the `HisenseDynam
 
 | | Range | Default |
 | :--- | :--- | :--- |
-| HDR: dims at or below | 1% to 5% APL | 2% |
-| SDR: dims at or below | 3% to 8% APL | 5% |
+| HDR: dims at or below | 1% to 5% APL | 3% |
+| SDR: dims at or below | 3% to 10% APL | 7% |
 
-Change it in the TV app.
+Change them in the TV app or in the Web Remote (**Dark scene enhancements** card).
+
+## Latest improvements
+
+- **`E1 → E0` post-EOTF APL de-compensation:** Because `MON_OUT` captures after HDR EOTF (`E1` lifted mean luma `~1.9×` on paused dark HDR10 scenes), `VssLumaCapture` maps `E1` codes back to `E0` space when computing `linearAplPct` so **Stars / Dim** looks stay rock-solid without feedback oscillation.
+- **Safe one-shot `FineLaser` auto-unstick:** If cool (`< 47°C`), on manual iris & manual backlight, and stuck on an unknown reading strictly below `CLO[0]` for 4 polls, runs a single RAM-only `LaserSetTakePictureMode(0→1→0)` node refresh so `FineLaser` recovers automatically (at most once per iris stop; never when hot or in a non-zero mode).
+- **Smoother cinema transitions & flash-free HDR10 commit order:** C1 smoothstep S-curve at both APL boundaries, gentler in-shot ramps (`~8.8 s` full dim / `~3.4 s` brighten; `0.73 s` dark→bright cuts), 3-frame median APL filter, `350 ms` direction-reversal hold against flicker/firelight breathing, and ordered commits (leaving `E1 → E0` drops the curve before raising laser; entering `E1` dims laser before raising the curve).
+- **Web Remote APL limit buttons:** `1%–5%` HDR and `3%–10%` SDR buttons right below the HDR/SDR switches.
 
 ## Switching it on and off
 
